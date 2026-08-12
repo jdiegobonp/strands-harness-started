@@ -1,6 +1,10 @@
 # strands-harness-starter
 
 [![CI](https://github.com/jdiegobonp/strands-harness-started/actions/workflows/ci.yml/badge.svg)](https://github.com/jdiegobonp/strands-harness-started/actions/workflows/ci.yml)
+[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
+[![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)](https://github.com/astral-sh/uv)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org)
+[![Last commit](https://img.shields.io/github/last-commit/jdiegobonp/strands-harness-started)](https://github.com/jdiegobonp/strands-harness-started/commits/main)
 
 Reference repo for **"Building Your Harness with Strands: 5 Features You Can't Skip."**
 
