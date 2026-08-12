@@ -153,3 +153,14 @@ agent looping freely over tools until it decides it's done.
 pipeline should be code, not something the model re-derives (and can get wrong) on every run. The
 one dynamic decision point (`needs_review`) is isolated to a single, testable, pure function.
 **Status:** Accepted. See `harness/graph.py`.
+
+## 2026-08-11 — `GraphBuilder.set_session_manager(...)`, not `Graph(session_manager=...)`
+
+**Decision:** Session management is wired via `GraphBuilder.set_session_manager(session_manager)`
+before `.build()`, as shown in `harness/graph.py`'s `build_graph()`.
+**Why:** An earlier design sketch for this repo used `Graph(agents={...},
+session_manager=session_manager)` directly. That doesn't match the real
+`Graph.__init__(nodes, edges, entry_points, session_manager=None, ...)` signature — `Graph` is
+built by `GraphBuilder`, not constructed directly with a dict of agents. Recorded here so the
+correct pattern doesn't get "fixed" back to the sketched-but-wrong one.
+**Status:** Accepted. See `docs/ARCHITECTURE.md` → The pipeline.

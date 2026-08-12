@@ -77,8 +77,11 @@ harness/graph.py: build_graph()
   `delete_s3_object` call passes through `S3DeleteGuardHook` first.
 - **Session management** attaches to the `Graph` only, never to an individual node `Agent` —
   Strands raises `ValueError` if both are set.
-- Full architecture narrative, sample CLI output, and the env var reference live in `README.md`;
-  this file is the map, that one is the walkthrough.
+
+> **API note**: an earlier draft of this design sketched `Graph(agents={...},
+> session_manager=session_manager)`. That doesn't match the real `Graph.__init__(nodes, edges,
+> entry_points, session_manager=None, ...)` signature. The correct call, used throughout this
+> repo, is `GraphBuilder.set_session_manager(...)` before `.build()`. See `docs/DECISIONS.md`.
 
 ## CLI layer (`main.py`)
 
@@ -97,6 +100,48 @@ deliberate, not incidental:
   it's the full audit trail, but too noisy to be the default.
 - Failures from the graph run are caught at the top level and rendered as a styled panel with the
   root cause, instead of a raw Python traceback; `--verbose` still shows the full traceback.
+
+By default `main.py` prints a compact progress line per node, an `ls -la`-style listing after the
+scan, and a final summary — the raw OTel spans stay out of the way unless you pass `--trace`:
+
+```
+╭──────────────── S3 Housekeeping Bot ────────────────╮
+│ Run 4f2a9c1e -- DRY-RUN                              │
+│ Bucket: strands-harness-demo-bucket                  │
+╰───────────────────────────────────────────────────────╯
+▶ Scanning bucket
+✓ Scanning bucket (7.7s)
+  STANDARD      18B  Jan 03 09:14  logs/2023-01-03-access.log
+  STANDARD      20B  Jan 04 11:02  prod-backups/2026-08-01-full-backup.sql  {retention=protected}
+  STANDARD      20B  Jan 04 11:02  protected/customer-master-list.csv  {retention=protected}
+  ...
+▶ Classifying objects
+✓ Classifying objects (4.5s)
+▶ Deciding & acting
+🤝 AGENT REQUESTING USER HANDOFF
+...
+✓ Deciding & acting (12.1s)
+▶ Verifying cleanup
+✓ Verifying cleanup (6.3s)
+
+                 Run summary
+┌──────────────────┬──────────────────────────────────┐
+│ Status            │ Status.COMPLETED                 │
+│ Nodes completed   │ 4/4                               │
+│ Execution order   │ list_objects → classify_objects → │
+│                   │ decide_action → verify_cleanup    │
+└──────────────────┴──────────────────────────────────┘
+╭────────────────────── Final audit ──────────────────────╮
+│ ...rendered markdown from verify_agent's report...       │
+╰────────────────────────────────────────────────────────╯
+```
+
+The handoff panel (🤝) comes from `strands_tools.handoff_to_user` and pauses for real terminal
+input; the progress lines and listing come from `main.py`'s own hooks into the graph
+(`BeforeNodeCallEvent`/`AfterNodeCallEvent`), independent of tracing. Pass `--trace` to also see
+the underlying spans — each carries the tool name, its input/output (including the object key),
+and, for model-invocation spans, token usage, forming the full audit trail this harness is built
+to produce.
 
 ## Testing architecture
 

@@ -59,6 +59,14 @@ an area you haven't worked in yet this session, not just once at the start.
 - **This is a demo/reference repo, not a product.** Prefer the smallest change that demonstrates
   the relevant Strands feature well. Don't add abstractions, config options, or error handling for
   scenarios the demo doesn't exercise.
+- **All documentation is in English, in a professional, technical tone.** This applies to
+  `README.md`, `AGENTS.md`, everything under `docs/`, and code comments/docstrings — regardless of
+  the language a request comes in. Write for a technical reader: precise, direct, no filler, no
+  casual asides.
+- **Commits in this repo must not include a co-author trailer.** Don't append `Co-Authored-By:`
+  (or a `Claude-Session:` line) to commit messages here, even though that's the default Claude
+  Code convention elsewhere. Otherwise follow the usual commit-message quality bar (why over what,
+  concise).
 
 ## Testing
 
