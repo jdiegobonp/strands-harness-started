@@ -3,6 +3,7 @@ ones (guarded), hands off the risky ones, and verifies the outcome -- all
 traced via OpenTelemetry. Dry-run by default; pass --live to perform real
 deletes.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -76,7 +77,9 @@ def _print_listing() -> None:
         modified = datetime.fromisoformat(obj["last_modified"]).strftime("%b %d %H:%M")
         tags = ",".join(f"{k}={v}" for k, v in obj["tags"].items())
         tag_suffix = f"  [dim]{{{tags}}}[/dim]" if tags else ""
-        console.print(f"  [dim]{obj['storage_class']:<10}[/dim] {size:>6}  {modified}  {key}{tag_suffix}", soft_wrap=True)
+        console.print(
+            f"  [dim]{obj['storage_class']:<10}[/dim] {size:>6}  {modified}  {key}{tag_suffix}", soft_wrap=True
+        )
 
 
 def _attach_progress(graph, verbose: bool) -> None:
@@ -88,7 +91,11 @@ def _attach_progress(graph, verbose: bool) -> None:
     def on_start(event: BeforeNodeCallEvent) -> None:
         started_at[event.node_id] = time.monotonic()
         label = NODE_LABELS.get(event.node_id, event.node_id)
-        console.print(f"[bold cyan]▶[/bold cyan] {label} [dim]({event.node_id})[/dim]" if verbose else f"[bold cyan]▶[/bold cyan] {label}")
+        console.print(
+            f"[bold cyan]▶[/bold cyan] {label} [dim]({event.node_id})[/dim]"
+            if verbose
+            else f"[bold cyan]▶[/bold cyan] {label}"
+        )
 
     def on_end(event: AfterNodeCallEvent) -> None:
         elapsed = time.monotonic() - started_at.get(event.node_id, time.monotonic())

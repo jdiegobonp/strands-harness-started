@@ -4,6 +4,7 @@ library default chose. Neither branch makes a network call at construction
 (both just build a client object; the actual API call happens lazily on
 first use), so these are safe to construct without real credentials.
 """
+
 from __future__ import annotations
 
 from strands.models.bedrock import BedrockModel

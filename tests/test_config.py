@@ -7,6 +7,7 @@ not worth the fragility for a smoke-test layer). PROTECTED_PREFIXES has a
 real edge case -- dropping empty entries -- so it gets a direct test via the
 extracted _parse_prefix_list helper instead.
 """
+
 from __future__ import annotations
 
 from harness.config import _parse_prefix_list

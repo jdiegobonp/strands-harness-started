@@ -1,5 +1,7 @@
 # strands-harness-starter
 
+[![CI](https://github.com/jdiegobonp/strands-harness-started/actions/workflows/ci.yml/badge.svg)](https://github.com/jdiegobonp/strands-harness-started/actions/workflows/ci.yml)
+
 Reference repo for **"Building Your Harness with Strands: 5 Features You Can't Skip."**
 
 An S3 housekeeping bot scans a real (free-tier) S3 bucket, classifies every object as
@@ -119,6 +121,31 @@ already evaluated in a prior run. For what a run actually looks like (progress l
 listing, the handoff panel, the final summary) and why the CLI is built the way it is, see
 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) → CLI layer.
 
+### Testing OTLP export locally (quick win)
+
+`--trace` covers local debugging, but confirming `OTEL_EXPORTER_OTLP_ENDPOINT` actually ships
+spans somewhere needs a real OTLP receiver. The fastest way to see that visually: a disposable
+Jaeger container, no AWS/ADOT setup required.
+
+```bash
+docker run -d --name jaeger \
+  -p 16686:16686 \
+  -p 4317:4317 \
+  -p 4318:4318 \
+  jaegertracing/all-in-one:latest
+```
+
+Then point the app at it and run as usual:
+
+```bash
+export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318
+uv run python seed_bucket.py && uv run python main.py
+```
+
+Open `http://localhost:16686`, pick the `strands-agents` service, and hit "Find Traces" — the
+run's spans (tool calls, model invocations, token usage) show up as a waterfall. Tear the
+container down when done: `docker rm -f jaeger`.
+
 ## Testing
 
 ```bash
@@ -129,18 +156,25 @@ Runs the `tests/` suite (`uv run python -m pytest` under the hood, forwarding an
 e.g. `./validate_harness.sh -k needs_review`). Fully offline. See `AGENTS.md` for the repo rule on
 when this must be run.
 
+CI (`.github/workflows/ci.yml`) runs `ruff check`, `ruff format --check`, and this script on
+every push to `main` and every pull request — see `docs/ARCHITECTURE.md` → Testing architecture.
+
 ## Repo layout
 
 ```
 strands-harness-starter/
 ├── README.md
 ├── AGENTS.md              rules for AI agents working in this repo (CLAUDE.md points here)
-├── pyproject.toml         deps -- managed with uv (uv sync / uv run)
+├── pyproject.toml         deps -- managed with uv (uv sync / uv run), incl. [tool.ruff]
 ├── uv.lock
+├── .python-version        pins the interpreter for uv/CI (3.12)
 ├── .env.example           copy to .env -- see Setup above
 ├── seed_bucket.py
 ├── main.py
 ├── validate_harness.sh    runs the test suite -- see Testing above
+├── .github/
+│   └── workflows/
+│       └── ci.yml         lint, format check, and test on push/PR -- see Testing above
 ├── docs/                  living design docs -- see Docs above
 │   ├── ARCHITECTURE.md
 │   ├── DECISIONS.md

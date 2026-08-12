@@ -28,16 +28,6 @@ touching it indirectly, or not at all (several have no smoke-test coverage at al
 **Why it's not fixed yet:** Deliberately deferred (see `docs/DECISIONS.md`) — smoke/integration
 coverage of the wiring was the priority for this pass.
 
-### No CI enforcing `./validate_harness.sh`
-
-**Gap:** `AGENTS.md` requires `./validate_harness.sh` to be run and pass before/after any change,
-but nothing enforces it automatically — there's no GitHub Actions workflow (or any CI) running it
-on push/PR.
-**Impact:** The rule depends entirely on the person or agent making the change actually following
-it. A change that breaks tests can still be merged if the rule is skipped.
-**Why it's not fixed yet:** This is a reference/demo repo without a hosted CI setup yet; adding one
-was out of scope for the work that introduced the rule.
-
 ### `docs/` freshness is manual, not automated
 
 **Gap:** The requirement to keep `docs/ARCHITECTURE.md`, `docs/DECISIONS.md`, and
@@ -81,10 +71,16 @@ around it, could break the human-in-the-loop flow without any test catching it.
 **Why it's not fixed yet:** Requires either mocking stdin in a subprocess test or a different test
 harness for interactive flows; not built yet.
 
-### `OTEL_EXPORTER_OTLP_ENDPOINT` path is untested
+### `OTEL_EXPORTER_OTLP_ENDPOINT` path has no automated test
 
 **Gap:** `main.py`'s `_setup_observability()` calls `telemetry.setup_otlp_exporter()` when
-`OTEL_EXPORTER_OTLP_ENDPOINT` is set, but no test exercises that branch.
-**Impact:** A regression here would only surface against a real OTel collector.
+`OTEL_EXPORTER_OTLP_ENDPOINT` is set, but no test in `tests/` exercises that branch. Manually
+verified against a local Jaeger container instead (see README → Testing OTLP export locally) —
+that run also caught `opentelemetry-exporter-otlp-proto-http` missing from `pyproject.toml`
+(`setup_otlp_exporter()` failed silently with `ModuleNotFoundError`, swallowed by the SDK's own
+`try/except`), now fixed (see `docs/DECISIONS.md`).
+**Impact:** A regression here would only surface against a real OTel collector, or by re-running
+the manual Jaeger check.
 **Why it's not fixed yet:** Low priority — this is an optional, opt-in production-observability
-path or the demo, not exercised in normal local usage.
+path for the demo, not exercised in normal local usage. Automating it would need mocking the OTLP
+HTTP exporter in `tests/`.

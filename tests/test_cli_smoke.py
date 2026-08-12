@@ -1,6 +1,7 @@
 """main.py: the argument parser itself, run out-of-process so it exercises the
 real script the way a user invokes it, without needing a model or AWS.
 """
+
 from __future__ import annotations
 
 import subprocess

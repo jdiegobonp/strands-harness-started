@@ -152,4 +152,8 @@ to produce.
 here needs live AWS credentials or a running Ollama server. `./validate_harness.sh` is the
 required entry point — see `AGENTS.md`.
 
+CI (`.github/workflows/ci.yml`) runs on every push to `main` and every pull request: `ruff check`,
+`ruff format --check`, then `./validate_harness.sh`. It needs no repository secrets — the test
+suite is fully offline. See `docs/DECISIONS.md` for the ruff rule-selection rationale.
+
 Fine-grained unit tests are not yet implemented (see `docs/TECH_DEBT.md`).

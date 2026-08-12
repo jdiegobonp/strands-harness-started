@@ -9,6 +9,9 @@ __pycache__/
 # Test run artifacts (./validate_harness.sh)
 .pytest_cache/
 
+# Lint/format cache (ruff)
+.ruff_cache/
+
 # Claude Code local runtime state
 .claude/scheduled_tasks.lock
 

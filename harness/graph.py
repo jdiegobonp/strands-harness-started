@@ -2,6 +2,7 @@
 hook, one handoff tool -- the Graph, Hooks, and Handoffs features from the
 article, all in one place.
 """
+
 from __future__ import annotations
 
 from typing import Any, Literal

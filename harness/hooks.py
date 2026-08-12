@@ -1,6 +1,7 @@
 """The real guardrail: a hook that cancels unsafe delete_s3_object calls before
 they execute, rather than relying on a prompt instruction to be non-negotiable.
 """
+
 from __future__ import annotations
 
 import logging
