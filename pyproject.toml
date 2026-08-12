@@ -1,0 +1,18 @@
+[project]
+name = "strands-harness-starter"
+version = "0.1.0"
+description = "Reference repo for \"Building Your Harness with Strands: 5 Features You Can't Skip.\""
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "strands-agents[ollama]",
+    "strands-agents-tools",
+    "boto3",
+    "python-dotenv",
+    "rich",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+]

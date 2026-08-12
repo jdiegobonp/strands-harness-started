@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Env vars (local secrets/config -- see .env.example for the template)
+.env
+
+# Test run artifacts (./validate_harness.sh)
+.pytest_cache/
+
+# Claude Code local runtime state
+.claude/scheduled_tasks.lock
+
+# macOS
+.DS_Store
