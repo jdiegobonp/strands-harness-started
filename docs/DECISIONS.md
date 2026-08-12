@@ -17,6 +17,63 @@ in `AGENTS.md` for when to add an entry.
 
 ---
 
+## 2026-08-11 — Pin `astral-sh/setup-uv` to the exact tag `v9.0.0`, not the moving `v9`
+
+**Decision:** `.github/workflows/ci.yml` references `astral-sh/setup-uv@v9.0.0` instead of a
+moving major-version tag like `@v9`.
+**Why:** The first CI run on this repo failed immediately with `Unable to resolve action
+astral-sh/setup-uv@v9, unable to find version v9`. `astral-sh/setup-uv`'s latest release at the
+time was `v9.0.0`, but the maintainers' moving major-version tags (used for auto-updating within
+a major version, the usual GitHub Actions convention) only went up to `v7` — `v9.0.0` existed
+solely as an exact tag, not yet aliased by a `v9` tag. Same risk applies to any third-party
+action: a version that resolves via the API's "latest release" isn't guaranteed to have a
+corresponding moving major tag. `actions/checkout@v7` was checked and does have a valid moving
+`v7` tag, so it was left as-is.
+**Status:** Accepted.
+
+## 2026-08-11 — GitHub Actions CI: scoped ruff selection, one-time reformat, single job
+
+**Decision:** Added `.github/workflows/ci.yml` — a single job running on `push` to `main` and on
+every `pull_request`: `actions/checkout` → `astral-sh/setup-uv` (cache enabled, auto-detects the
+new `.python-version` pin of `3.12`) → `uv sync --locked` → `uv run ruff check .` →
+`uv run ruff format --check .` → `./validate_harness.sh`. Added `ruff` to the `dev` dependency
+group with a deliberately scoped `[tool.ruff.lint]` selection (`E`, `F`, `I`, `UP` — pycodestyle
+errors, pyflakes, import sorting, pyupgrade) and `line-length = 120`. As part of the same change,
+ran `ruff format .` and `ruff check --fix .` once across the whole repo so CI starts green.
+**Why:** This resolves the `docs/TECH_DEBT.md` entry that tracked `./validate_harness.sh` having
+no automated enforcement — a change could break tests and still land if the rule was skipped.
+Ruff's unscoped default rule categories (which include flake8-blind-except, flake8-simplify, and
+pylint) flag 8 issues out of the box, two of which are intentional, already-documented design:
+the top-level `except Exception` boundary in `main.py` and the best-effort tag lookup in
+`harness/tools.py`. Enabling those categories would create permanent lint noise against
+deliberate patterns, so the selection is scoped to rule families with no such conflicts. A single
+job (not split lint/test jobs) was chosen because every step here runs in a few seconds — parallel
+jobs would only double the fixed checkout/setup/sync overhead for no real time savings on a repo
+this size. The one-time reformat (16 of 23 files, whitespace/import-wrapping only, confirmed
+behavior-neutral by re-running `./validate_harness.sh` afterward) was done now rather than
+deferred, so the format-check step doesn't start CI red on day one.
+**Alternatives considered:** Ruff's unscoped defaults (rejected — conflicts with intentional
+patterns, see above). Splitting into parallel `lint`/`test` jobs (rejected for now — negligible
+time savings at this repo's size; a trivial follow-up if that changes). `mypy` for type checking
+(not included — the codebase has never been type-checked and adding it would mean either fixing
+an unknown number of findings or suppressing them, out of scope for this change; noted as a
+possible future addition, not a rejected one). `gitleaks`/secret scanning (not included — `.env`
+is already gitignored and there's no history of committed secrets to scan for; would add a tool
+with its own config/false-positive surface for a problem this repo doesn't currently have).
+**Status:** Accepted.
+
+## 2026-08-11 — Add `opentelemetry-exporter-otlp-proto-http` as an explicit dependency
+
+**Decision:** Added `opentelemetry-exporter-otlp-proto-http` to `pyproject.toml`. It's what
+`strands.telemetry.StrandsTelemetry.setup_otlp_exporter()` imports, but nothing in the dependency
+tree (`strands-agents`, `strands-agents-tools`) pulled it in transitively.
+**Why:** Manually testing the `OTEL_EXPORTER_OTLP_ENDPOINT` path against a local Jaeger container
+(see README → Testing OTLP export locally) surfaced a `ModuleNotFoundError` on
+`opentelemetry.exporter` — swallowed silently by `setup_otlp_exporter()`'s own `try/except`, so it
+never crashed, it just never exported anything. Without this dependency, setting
+`OTEL_EXPORTER_OTLP_ENDPOINT` had no effect.
+**Status:** Accepted.
+
 ## 2026-08-11 — `docs/` as living documentation, enforced by repo rule
 
 **Decision:** Added `docs/ARCHITECTURE.md`, `docs/DECISIONS.md` (this file), and

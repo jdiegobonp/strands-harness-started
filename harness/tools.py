@@ -3,6 +3,7 @@
 delete_s3_object defaults to a dry run (logs the intended deletion) unless
 harness.config.DRY_RUN has been set to False by main.py's --live flag.
 """
+
 from __future__ import annotations
 
 import json

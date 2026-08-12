@@ -1,4 +1,5 @@
 """Environment-driven configuration for the S3 housekeeping harness."""
+
 from __future__ import annotations
 
 import os

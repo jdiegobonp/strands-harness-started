@@ -4,6 +4,7 @@ No real AWS calls: list_s3_objects's boto3 client is monkeypatched out via
 harness.tools._client, and delete_s3_object's dry-run path never constructs
 a client at all (config.DRY_RUN is forced True by the autouse fixture).
 """
+
 from __future__ import annotations
 
 from datetime import datetime, timezone

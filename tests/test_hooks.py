@@ -1,6 +1,7 @@
 """harness/hooks.py: S3DeleteGuardHook is the real guardrail in this demo --
 it must actually cancel unsafe deletes, not just rely on prompt instructions.
 """
+
 from __future__ import annotations
 
 from strands.hooks import BeforeToolCallEvent

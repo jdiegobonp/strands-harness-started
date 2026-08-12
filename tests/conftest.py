@@ -9,6 +9,7 @@ means MODEL_PROVIDER is always "ollama" here so building a graph never
 requires real AWS/Bedrock credentials (OllamaModel's constructor makes no
 network call -- it only stores config).
 """
+
 from __future__ import annotations
 
 import pytest

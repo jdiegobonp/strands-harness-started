@@ -10,9 +10,22 @@ dependencies = [
     "boto3",
     "python-dotenv",
     "rich",
+    "opentelemetry-exporter-otlp-proto-http",
 ]
 
 [dependency-groups]
 dev = [
     "pytest>=8",
+    "ruff>=0.16",
 ]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 120
+
+[tool.ruff.lint]
+# Scoped deliberately: pycodestyle errors, pyflakes, import sorting, pyupgrade.
+# Broader categories (flake8-blind-except, flake8-simplify, pylint) would flag
+# intentional patterns already used here, e.g. the top-level `except Exception`
+# boundary in main.py and the best-effort tag lookup in harness/tools.py.
+select = ["E", "F", "I", "UP"]

@@ -2,6 +2,7 @@
 conditional edge. Getting this wrong either skips decide_action when there's
 real work to do, or runs it needlessly when everything is already safe.
 """
+
 from __future__ import annotations
 
 from types import SimpleNamespace
@@ -12,8 +13,7 @@ from harness.graph import ClassificationResult, ObjectClassification, needs_revi
 def _state_with_classifications(*classifications: str):
     output = ClassificationResult(
         objects=[
-            ObjectClassification(key=f"key-{i}", classification=c, reason="test")
-            for i, c in enumerate(classifications)
+            ObjectClassification(key=f"key-{i}", classification=c, reason="test") for i, c in enumerate(classifications)
         ]
     )
     node_result = SimpleNamespace(result=SimpleNamespace(structured_output=output))

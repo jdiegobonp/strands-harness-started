@@ -10,6 +10,7 @@ pipeline, the conditional edge is actually gated by needs_review, and the
 guardrail hook is attached to decide_action specifically (not the other
 nodes).
 """
+
 from __future__ import annotations
 
 from strands.hooks import BeforeToolCallEvent
@@ -51,9 +52,7 @@ def test_edges_match_the_documented_pipeline() -> None:
 def test_classify_to_decide_edge_is_gated_by_needs_review() -> None:
     graph = _build_test_graph()
     edge = next(
-        e
-        for e in graph.edges
-        if e.from_node.node_id == "classify_objects" and e.to_node.node_id == "decide_action"
+        e for e in graph.edges if e.from_node.node_id == "classify_objects" and e.to_node.node_id == "decide_action"
     )
     assert edge.condition is needs_review
 
