@@ -173,6 +173,7 @@ strands-harness-starter/
 ├── main.py
 ├── validate_harness.sh    runs the test suite -- see Testing above
 ├── .github/
+│   ├── PULL_REQUEST_TEMPLATE.md
 │   └── workflows/
 │       └── ci.yml         lint, format check, and test on push/PR -- see Testing above
 ├── docs/                  living design docs -- see Docs above

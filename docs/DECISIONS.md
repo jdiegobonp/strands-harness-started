@@ -17,6 +17,20 @@ in `AGENTS.md` for when to add an entry.
 
 ---
 
+## 2026-08-11 — Pin `astral-sh/setup-uv` to the exact tag `v9.0.0`, not the moving `v9`
+
+**Decision:** `.github/workflows/ci.yml` references `astral-sh/setup-uv@v9.0.0` instead of a
+moving major-version tag like `@v9`.
+**Why:** The first CI run on this repo failed immediately with `Unable to resolve action
+astral-sh/setup-uv@v9, unable to find version v9`. `astral-sh/setup-uv`'s latest release at the
+time was `v9.0.0`, but the maintainers' moving major-version tags (used for auto-updating within
+a major version, the usual GitHub Actions convention) only went up to `v7` — `v9.0.0` existed
+solely as an exact tag, not yet aliased by a `v9` tag. Same risk applies to any third-party
+action: a version that resolves via the API's "latest release" isn't guaranteed to have a
+corresponding moving major tag. `actions/checkout@v7` was checked and does have a valid moving
+`v7` tag, so it was left as-is.
+**Status:** Accepted.
+
 ## 2026-08-11 — GitHub Actions CI: scoped ruff selection, one-time reformat, single job
 
 **Decision:** Added `.github/workflows/ci.yml` — a single job running on `push` to `main` and on
